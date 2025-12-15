@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "Telegram Disappearing Photos",
+  "version": "1.0.0",
+  "description": "Enable disappearing photos on Telegram Web A",
+  "host_permissions": ["https://webogram.org/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://webogram.org/a*"],
+      "js": ["content.js"],
+      "run_at": "document_start"
+    }
+  ]
+}
