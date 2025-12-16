@@ -3,7 +3,7 @@ chrome.runtime.onInstalled.addListener(() => {
 });
 
 chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
-  if (tab.url && tab.url.includes('webogram.org/a')) {
+  if (tab.url && tab.url.includes('web.telegram.org/a')) {
     console.log('[TG-TTL] Telegram Web A detected:', tabId);
   }
 });

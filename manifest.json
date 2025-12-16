@@ -2,16 +2,32 @@
   "manifest_version": 3,
   "name": "Telegram Disappearing Photos",
   "version": "1.0.0",
-  "description": "Enable disappearing photos on Telegram Web A",
-  "host_permissions": ["https://webogram.org/*"],
+  "description": "Force all sent photos to be view-once on Telegram Web A",
   "background": {
     "service_worker": "background.js"
   },
+  "permissions": ["tabs"],
+  "host_permissions": [
+    "https://telegram.org/*",
+    "https://web.telegram.org/*"
+  ],
   "content_scripts": [
     {
-      "matches": ["https://webogram.org/a*"],
+      "matches": [
+        "https://telegram.org/a*",
+        "https://web.telegram.org/a*"
+      ],
       "js": ["content.js"],
-      "run_at": "document_start"
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["injected.js"],
+      "matches": [
+        "https://telegram.org/*",
+        "https://web.telegram.org/*"
+      ]
     }
   ]
 }

@@ -1,64 +1,28 @@
 (() => {
-  const log = (...a) => console.log('[TG-TTL]', ...a);
+  if (window.__TG_TTL_CONTENT_LOADED__) return;
+  window.__TG_TTL_CONTENT_LOADED__ = true;
 
-  function wait(cb) {
-    const i = setInterval(() => {
-      if (window.webpackChunktelegram_web) {
-        clearInterval(i);
-        cb();
-      }
-    }, 50);
-  }
+  console.log('[TG-TTL] Content script loaded');
 
-  wait(() => {
-    log('webpack ready');
+  const inject = () => {
+    const script = document.createElement('script');
+    script.src = chrome.runtime.getURL('injected.js');
+    script.type = 'text/javascript';
+    script.async = false;
 
-    const chunk = window.webpackChunktelegram_web;
-    const originalPush = chunk.push;
-
-    chunk.push = function (data) {
-      try {
-        const modules = data[1];
-
-        for (const id in modules) {
-          const factory = modules[id];
-          const src = factory.toString();
-
-          // 🔥 ponto certo: callApi
-          if (src.includes('callApi') && src.includes('sendMessage')) {
-            log('callApi module found');
-
-            modules[id] = function (module, exports, require) {
-              factory(module, exports, require);
-
-              if (!exports.callApi) return;
-
-              const originalCallApi = exports.callApi;
-
-              exports.callApi = function (method, params, ...rest) {
-                if (
-                  method === 'sendMessage' &&
-                  params?.media &&
-                  params.media['@type']?.startsWith('inputMedia')
-                ) {
-                  log('inject ttl_seconds');
-
-                  params.media = {
-                    ...params.media,
-                    ttlSeconds: 1,
-                  };
-                }
-
-                return originalCallApi.call(this, method, params, ...rest);
-              };
-            };
-          }
-        }
-      } catch (e) {
-        console.error('[TG-TTL] error', e);
-      }
-
-      return originalPush.apply(this, arguments);
+    script.onload = () => {
+      console.log('[TG-TTL] injected.js injected into page context');
+      script.remove();
     };
-  });
+
+    (document.head || document.documentElement).appendChild(script);
+  };
+
+  // Garante que o DOM esteja pronto
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', inject);
+  } else {
+    inject();
+  }
 })();
+
